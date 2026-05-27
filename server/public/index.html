@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ludigames QA · Test Runner</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <div class="logo">QA</div>
+        <div>
+          <h1>Ludigames QA Suite</h1>
+          <p class="sub">Playwright tests for <a href="https://play.ludigames.com" target="_blank" rel="noopener">play.ludigames.com</a></p>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="run-btn" type="button">Run tests</button>
+        <a id="report-link" href="/report/" target="_blank" rel="noopener" aria-disabled="true">Open full report</a>
+      </div>
+    </header>
+
+    <section class="status-grid">
+      <div class="status-card" id="card-status">
+        <div class="status-label">Status</div>
+        <div class="status-value" id="status-value">idle</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label">Run #</div>
+        <div class="status-value" id="run-id">—</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label">Duration</div>
+        <div class="status-value" id="duration">—</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label">Result</div>
+        <div class="status-value" id="result">—</div>
+      </div>
+    </section>
+
+    <section class="summary">
+      <h2>Test summary</h2>
+      <p id="summary-empty" class="muted">No results yet. Click <strong>Run tests</strong> to start.</p>
+      <table id="summary-table" hidden>
+        <thead>
+          <tr>
+            <th>Spec</th>
+            <th>Test</th>
+            <th class="num">Duration</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="summary-body"></tbody>
+      </table>
+    </section>
+
+    <section class="report">
+      <h2>Full Playwright report</h2>
+      <p class="muted">Embedded below once the first run finishes. Traces, screenshots and videos are linked from inside the report.</p>
+      <iframe id="report-frame" title="Playwright HTML report" src="about:blank"></iframe>
+    </section>
+
+    <footer>
+      <span>Built for the Gameloft QA Automation challenge.</span>
+      <span>·</span>
+      <a href="https://playwright.dev/" target="_blank" rel="noopener">Powered by Playwright</a>
+    </footer>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

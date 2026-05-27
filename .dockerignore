@@ -1,0 +1,11 @@
+node_modules
+playwright-report
+test-results
+.git
+.gitignore
+README.md
+*.md
+inspect.mjs
+*.log
+.env
+.DS_Store
