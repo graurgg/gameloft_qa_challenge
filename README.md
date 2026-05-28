@@ -88,7 +88,7 @@ Open a fresh terminal and verify with `node --version`.
 Do this once, for either option:
 
 ```bash
-git clone <your-repo-url> ludigames-qa
+git clone https://github.com/graurgg/gameloft_qa_challenge ludigames-qa
 cd ludigames-qa
 ```
 
@@ -168,6 +168,38 @@ Running 9 tests using 8 workers
 
 ---
 
+## Exploring the site first
+
+I spent a while just clicking around the site with DevTools open before I wrote anything. The brief asks three questions, so here's where I landed on each.
+
+### → What could break on this website?
+
+A few things stood out once I looked at how the page is actually built:
+
+- Games run inside an embedded frame that's loaded from a different server. That means a game can fail to start while the page around it still looks completely fine.
+- Navigation happens in the browser, not by reloading pages. That's the kind of setup where shared links or the back button quietly stop working. I actually ran into this: the category links listed in the sitemap just bounce you back to the homepage.
+- There are hundreds of thumbnails that load as you scroll, and a broken one just leaves a gap.
+
+### → What would a real user always expect to work correctly?
+
+- The homepage loads and shows games, instead of a spinner or an empty page.
+- Clicking a game opens it and you can actually play it.
+- Search is there and lets you type into it.
+- Picking a category shows you games from that category.
+- It should work on mobile too maybe?
+
+### → What would be embarrassing if it didn't work?
+
+- A blank homepage.
+- A "Play" button that opens a dead frame.
+- A search box that does nothing, or a category link that dumps you back on the homepage.
+- Thumbnails broken all over the grid, which makes the place look abandoned even if the games are fine.
+- A game page that 404s for a game that got pulled.
+
+The five scenarios below are my attempt to cover these, starting with the ones that would hurt the most (blank homepage, dead game) and working down to the quieter ones.
+
+---
+
 ## The five scenarios (and why)
 
 The challenge asks for at least five scenarios mixing UI and API. I grouped them around **"what would be embarrassing if it broke for a real visitor"**, not around what's easiest to write. Each scenario is one or more Playwright tests; reasoning is in the spec file's header comment.
@@ -189,7 +221,7 @@ The challenge asks for at least five scenarios mixing UI and API. I grouped them
 
 A few design notes:
 
-- I deliberately picked **structural assertions over content assertions** (e.g. "the search input accepts input" rather than "searching `puzzle` returns N results"). Content depends on merchandising decisions; structure is the contract.
+- I deliberately picked **structural assertions over content assertions** (e.g. "the search input accepts input" rather than "searching `puzzle` returns N results").
 - UI tests dismiss the Didomi consent banner once via a shared [helper](tests/_support/helpers.ts) so they aren't flaky against the first-visit overlay.
 - The site lazy-loads carousel thumbnails, so the `gameCards()` helper filters to anchors that have an `<img>` child — that excludes both unloaded placeholders and a hidden `<a class="play-btn-b">Play</a>` template element with the same href pattern.
 - Browser scope is **Chromium only** by default — fastest CI run, smallest Docker image, fewest flaky cross-browser surprises. The matrix lives in `playwright.config.ts` and is one line to widen.
@@ -243,10 +275,10 @@ Exposed by `server/index.ts` once it's running (Option A or `npm run server`):
 
 ## Tooling choices, in brief
 
-- **Playwright over Cypress/Selenium** — first-class TypeScript, native API-request fixture (so UI + API live in one suite), trace viewer, parallelism, HTML reporter, official Docker image. The fewest moving parts for the most coverage.
-- **Express over FastAPI** for the wrapper — keeps everything in one language and runtime, no second toolchain to install.
-- **Vanilla HTML/CSS/JS** for the dashboard — no build step, zero dependencies, transparent for a reviewer.
-- **One Dockerfile, no compose** — the user-facing instruction is `docker build && docker run -p 3000:3000`. No `docker-compose.yml` to debug at review time.
+- Playwright - first-class TypeScript, native API-request fixture (so UI + API live in one suite), trace viewer, parallelism, HTML reporter, official Docker image. The fewest moving parts for the most coverage.
+- Express for the wrapper - keeps everything in one language and runtime, no second toolchain to install.
+- Vanilla HTML/CSS/JS for the dashboard - no build step, zero dependencies, transparent for a reviewer.
+- One Dockerfile, no compose - the user-facing instruction is `docker build && docker run -p 3000:3000`. No `docker-compose.yml` to debug at review time.
 
 ## Caveats
 
